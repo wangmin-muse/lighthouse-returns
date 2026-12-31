@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Return Light Lighthouse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #0a0f24;
+        --bg2: #101736;
+        --panel: rgba(20, 27, 58, 0.88);
+        --panel-line: rgba(140, 160, 255, 0.22);
+        --ink: #eef1ff;
+        --ink-dim: #9aa7d6;
+        --amber: #ffc857;
+        --amber-deep: #f0a832;
+        --cyan: #6ee7ff;
+        --good: #7be3a8;
+        --btn: #1d2650;
+        --btn-hover: #28336b;
+        --shadow: 0 18px 50px rgba(2, 4, 18, 0.55);
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #b9c8f2;
+          --bg2: #d7e1fb;
+          --panel: rgba(16, 22, 48, 0.92);
+          --panel-line: rgba(30, 40, 90, 0.35);
+          --ink: #eef1ff;
+          --ink-dim: #a7b2dd;
+          --btn: #232c58;
+          --btn-hover: #2f3a75;
+          --shadow: 0 18px 50px rgba(30, 40, 90, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Noto Sans SC", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(1100px 500px at 85% -10%, rgba(255, 200, 87, 0.14), transparent 60%),
+          radial-gradient(900px 600px at 10% 110%, rgba(110, 231, 255, 0.10), transparent 60%),
+          linear-gradient(180deg, var(--bg2), var(--bg));
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .wrap {
+        width: min(1060px, 100%);
+        padding: 14px 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+      }
+      /* ---------- HUD ---------- */
+      .hud {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 14px;
+        background: var(--panel);
+        border: 1px solid var(--panel-line);
+        border-radius: 16px;
+        padding: 10px 14px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(8px);
+      }
+      .hud .lvl {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        min-width: 0;
+      }
+      .hud .lvl .no {
+        font-family: "Noto Serif SC", serif;
+        font-weight: 900;
+        font-size: 20px;
+        color: var(--amber);
+        white-space: nowrap;
+      }
+      .hud .lvl .nm {
+        font-family: "Noto Serif SC", serif;
+        font-weight: 600;
+        font-size: 19px;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+      .hud .stats {
+        display: flex;
+        gap: 8px;
+        margin-left: auto;
+        flex-wrap: wrap;
+      }
+      .chip {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(160, 175, 255, 0.18);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 13.5px;
+        color: var(--ink-dim);
+        white-space: nowrap;
+      }
+      .chip b { color: var(--ink); font-size: 15px; margin: 0 2px; }
+      .chip.crystal b { color: var(--cyan); }
+      .hud .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+      .tbtn {
+        appearance: none;
+        border: 1px solid rgba(160, 175, 255, 0.25);
+        background: var(--btn);
+        color: var(--ink);
+        border-radius: 11px;
+        padding: 7px 13px;
+        font-size: 14px;
+        font-family: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 38px;
+        transition: background 0.15s ease, transform 0.1s ease;
+      }
+      .tbtn:hover { background: var(--btn-hover); }
+      .tbtn:active { transform: scale(0.96); }
+      .tbtn svg { width: 16px; height: 16px; flex: none; }
+      .tbtn.primary { background: linear-gradient(180deg, var(--amber), var(--amber-deep)); color: #2a1a00; border-color: rgba(255, 220, 140, 0.7); font-weight: 700; }
+      .tbtn.primary:hover { filter: brightness(1.07); }
+      .tbtn:disabled { opacity: 0.4; cursor: default; transform: none; }
+      /* ---------- Board ---------- */
+      .stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+      .board-frame {
+        background: linear-gradient(180deg, #131b3d, #0b1129);
+        border: 1px solid var(--panel-line);
+        border-radius: 20px;
+        padding: 10px;
+        box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.06);
+        max-width: 100%;
+      }
+      canvas#board {
+        display: block;
+        border-radius: 12px;
+        max-width: min(88vw, 700px);
+        width: 100%;
+        height: auto;
+        cursor: pointer;
+        touch-action: manipulation;
+        background: #0a0f24;
+      }
+      .tip {
+        text-align: center;
+        color: var(--ink-dim);
+        font-size: 14.5px;
+        line-height: 1.55;
+        max-width: 640px;
+        margin: 0;
+        background: var(--panel);
+        border: 1px solid var(--panel-line);
+        border-radius: 13px;
+        padding: 9px 18px;
+        box-shadow: var(--shadow);
+      }
+      .tip b { color: var(--amber); font-weight: 600; }
+      .progress-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--ink-dim);
+        font-size: 13px;
+        background: var(--panel);
+        border: 1px solid var(--panel-line);
+        border-radius: 999px;
+        padding: 6px 16px;
+      }
+      .progress-track {
+        width: min(300px, 50vw);
+        height: 6px;
+        border-radius: 99px;
+        background: rgba(255,255,255,0.10);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--amber-deep), var(--amber));
+        border-radius: 99px;
+        transition: width 0.4s ease;
+      }
+      /* ---------- Overlays ---------- */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(4, 6, 20, 0.72);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        z-index: 40;
+        backdrop-filter: blur(4px);
+      }
+      .overlay.open { display: flex; }
+      .sheet {
+        background: linear-gradient(180deg, #1a2247, #121834);
+        border: 1px solid rgba(160, 175, 255, 0.3);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 22px;
+        width: min(680px, 100%);
+        max-height: min(86vh, 900px);
+        overflow: auto;
+        color: var(--ink);
+      }
+      .sheet h2 {
+        font-family: "Noto Serif SC", serif;
+        margin: 0 0 4px;
+        font-size: 24px;
+        letter-spacing: 0.03em;
+      }
+      .sheet .sub { color: var(--ink-dim); font-size: 14px; margin: 0 0 16px; }
+      .sheet .close-row { display: flex; justify-content: flex-end; margin-top: 18px; gap: 10px; flex-wrap: wrap; }
+      .lvl-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+        gap: 10px;
+      }
+      .lvl-cell {
+        appearance: none;
+        text-align: left;
+        border: 1px solid rgba(160, 175, 255, 0.22);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--ink);
+        border-radius: 13px;
+        padding: 9px 11px;
+        cursor: pointer;
+        font-family: inherit;
+        min-height: 64px;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .lvl-cell:hover { background: rgba(255, 255, 255, 0.11); }
+      .lvl-cell.current { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) inset; }
+      .lvl-cell .n { font-size: 12px; color: var(--ink-dim); }
+      .lvl-cell .t { font-family: "Noto Serif SC", serif; font-size: 15.5px; font-weight: 600; margin: 1px 0 2px; }
+      .lvl-cell .s { font-size: 12.5px; color: var(--amber); letter-spacing: 2px; min-height: 16px; }
+      .lvl-cell .s .dim { color: rgba(255,255,255,0.25); }
+      .lvl-cell .best { font-size: 11.5px; color: var(--ink-dim); }
+      .chapter-label {
+        grid-column: 1 / -1;
+        font-size: 13px;
+        color: var(--amber);
+        letter-spacing: 0.14em;
+        margin-top: 8px;
+        font-weight: 700;
+      }
+      .chapter-label:first-child { margin-top: 0; }
+      .win-stars {
+        font-size: 52px;
+        letter-spacing: 10px;
+        text-align: center;
+        color: var(--amber);
+        text-shadow: 0 0 26px rgba(255, 200, 87, 0.55);
+        margin: 8px 0 2px;
+        min-height: 66px;
+      }
+      .win-stars .dim { color: rgba(255,255,255,0.18); text-shadow: none; }
+      .win-stats { text-align: center; color: var(--ink-dim); font-size: 15px; margin: 4px 0 6px; }
+      .win-stats b { color: var(--ink); }
+      .legend { display: grid; grid-template-columns: 44px 1fr; gap: 12px 14px; align-items: center; font-size: 14.5px; line-height: 1.55; }
+      .legend .ic { width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; }
+      .legend canvas { width: 34px; height: 34px; }
+      .legend p { margin: 0; color: var(--ink-dim); }
+      .legend p b { color: var(--ink); }
+      @media (max-width: 560px) {
+        .wrap { padding: 10px 10px 16px; }
+        .hud .lvl .no { font-size: 17px; }
+        .hud .lvl .nm { font-size: 16px; }
+        .hud .stats { margin-left: 0; }
+        .sheet { padding: 17px; }
+        .win-stars { font-size: 42px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hud">
+        <div class="lvl">
+          <span class="no" id="hudNo">Level 1</span>
+          <span class="nm" id="hudName">First Light</span>
+        </div>
+        <div class="stats">
+          <span class="chip crystal">Crystals <b id="hudLit">0/1</b></span>
+          <span class="chip">Moves <b id="hudMoves">0</b></span>
+          <span class="chip">Par <b id="hudPar">–</b> moves</span>
+        </div>
+        <div class="tools">
+          <button class="tbtn" id="btnPrev" title="Previous level" aria-label="Previous level">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button class="tbtn" id="btnNext" title="Next level" aria-label="Next level">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button class="tbtn" id="btnLevels">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>
+            Levels
+          </button>
+          <button class="tbtn" id="btnRestart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            Restart
+          </button>
+          <button class="tbtn" id="btnSound" aria-label="Toggle sound">
+            <svg id="icoSndOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
+            <svg id="icoSndOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M16 9l6 6M22 9l-6 6"/></svg>
+            Sound
+          </button>
+          <button class="tbtn" id="btnHelp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+            Help
+          </button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="board-frame">
+          <canvas id="board" width="640" height="480"></canvas>
+        </div>
+        <p class="tip" id="tipText"></p>
+        <div class="progress-line">
+          <span id="progText">Cleared 0 / 30</span>
+          <div class="progress-track"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Levels选择 -->
+    <div class="overlay" id="ovLevels" role="dialog" aria-modal="true" aria-label="Choose a level">
+      <div class="sheet">
+        <h2>Choose a level</h2>
+        <p class="sub">All 30 levels are open. Earn stars by finishing in fewer moves: at or under par earns three stars.</p>
+        <div class="lvl-grid" id="lvlGrid"></div>
+        <div class="close-row">
+          <button class="tbtn primary" id="btnCloseLevels">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level complete -->
+    <div class="overlay" id="ovWin" role="dialog" aria-modal="true" aria-label="Level complete">
+      <div class="sheet" style="width:min(440px,100%)">
+        <h2 style="text-align:center">Every crystal is lit!</h2>
+        <div class="win-stars" id="winStars">★★★</div>
+        <p class="win-stats" id="winStats"></p>
+        <div class="close-row" style="justify-content:center">
+          <button class="tbtn" id="btnWinLevels">Levels</button>
+          <button class="tbtn" id="btnWinRetry">Play again</button>
+          <button class="tbtn primary" id="btnWinNext">Next level</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to play -->
+    <div class="overlay" id="ovHelp" role="dialog" aria-modal="true" aria-label="How to play">
+      <div class="sheet" style="width:min(520px,100%)">
+        <h2>How to play</h2>
+        <p class="sub">Rotate the mirrors to guide the lighthouse beam to every crystal. Light them all to clear the level.</p>
+        <div class="legend">
+          <div class="ic"><canvas data-icon="emitter" width="68" height="68"></canvas></div>
+          <p><b>Lighthouse</b> — the light source; it fires a beam in the arrow's direction.</p>
+          <div class="ic"><canvas data-icon="mirror" width="68" height="68"></canvas></div>
+          <p><b>Mirror</b> — click to rotate 45° (right-click to rotate back) and reflect the beam. Each turn counts as one move.</p>
+          <div class="ic"><canvas data-icon="splitter" width="68" height="68"></canvas></div>
+          <p><b>Splitter</b> — click to flip it: the beam splits in two, one straight through, one turned aside.</p>
+          <div class="ic"><canvas data-icon="crystal" width="68" height="68"></canvas></div>
+          <p><b>Crystal</b> — your goal. A passing beam lights it and keeps going.</p>
+          <div class="ic"><canvas data-icon="portal" width="68" height="68"></canvas></div>
+          <p><b>Portal</b> — same colours pair up. Light enters one end and exits the other, same direction.</p>
+          <div class="ic"><canvas data-icon="switch" width="68" height="68"></canvas></div>
+          <p><b>Switch</b> — light a switch to open the stone door with the same letter.</p>
+          <div class="ic"><canvas data-icon="door" width="68" height="68"></canvas></div>
+          <p><b>Stone door</b> — blocks the beam while closed; open it to let light through.</p>
+        </div>
+        <div class="close-row">
+          <button class="tbtn primary" id="btnCloseHelp">Start playing</button>
+        </div>
+      </div>
+    </div>
+
+<script>
+"use strict";
+/* ================= Levels数据 =================
+   地图字符：# 墙 · . 空地 · > < ^ v 灯塔(朝向) · * 水晶
+   M 镜子 · P 分光镜 · 1~4 传送门(同数字成对)
+   a/b/c 机关 · A/B/C 对应石门
+   mir / spl 为初始朝向(按地图阅读顺序)，par 为最少步数。 */
+const CHAPTERS = [
+  { from: 0,  name: "Chapter 1 · First Light" },
+  { from: 6,  name: "Chapter 2 · Splitting Light" },
+  { from: 12, name: "Chapter 3 · Portals" },
+  { from: 18, name: "Chapter 4 · Switch Doors" },
+  { from: 24, name: "Finale · The Grand Array" }
+];
+/*LEVELS-BEGIN*/
+const LEVELS = [
+{ name:"First Light", tip:"Click a <b>mirror</b> to rotate it. Guide the light to the crystal.", par:2,
+  grid:["########","#>..M..#","#......#","#...*..#","########"], mir:[3], spl:[] },
+{ name:"The Turn", tip:"Light can bounce from mirror to mirror, turning again and again.", par:3,
+  grid:["#########","#>..M...#","#.......#","#...M.*.#","#.......#","#########"], mir:[3,0], spl:[] },
+{ name:"Climbing Up", tip:"The beam can climb upward, too.", par:2,
+  grid:["#########","#.......#","#...M.*.#","#.......#","#.......#","#...^...#","#########"], mir:[1], spl:[] },
+{ name:"Twin Stars", tip:"The beam passes through crystals — one path can light two.", par:2,
+  grid:["##########","#>..*..M.#","#........#","#......*.#","#........#","##########"], mir:[3], spl:[] },
+{ name:"The Gallery", tip:"Loop around the gallery, and mind each mirror's angle.", par:4,
+  grid:["##########","#>...M...#","#.##.....#","#....*...#","#........#","#.*..M...#","##########"], mir:[3,1], spl:[] },
+{ name:"Four Corners", tip:"Send the light all the way around to light the four crystals.", par:6,
+  grid:["###########","#...M..*.M#","#...*.....#","#.........#","#>..M....*#","#.........#","#.........#","###########"], mir:[1,3,1], spl:[] },
+{ name:"Meet the Splitter", tip:"New: the <b>splitter</b>. Light splits in two — one straight, one turned. Click to flip it.", par:1,
+  grid:["#########","#>..P.*.#","#.......#","#.......#","#...*...#","#########"], mir:[], spl:[1] },
+{ name:"Left and Right", tip:"Each split beam has its own destination.", par:3,
+  grid:["##########","#...M.*..#","#........#","#>..P..*.#","#........#","#........#","##########"], mir:[1], spl:[0] },
+{ name:"Two Mirrors, One Split", tip:"Split beams still need mirrors to catch them.", par:5,
+  grid:["###########","#.......*.#","#>..P...M.#","#.........#","#.........#","#...M..*..#","###########"], mir:[1,3], spl:[1] },
+{ name:"Prism Relay", tip:"A splitter can split an already-split beam again.", par:4,
+  grid:["###########","#.........#","#......*..#","#.........#","#>..P.*...#","#.........#","#...M..P.*#","###########"], mir:[3], spl:[1,0] },
+{ name:"Splitter Maze", tip:"Where one path fails, split the light and go around.", par:5,
+  grid:["############","#>...P.*.M.#","#..........#","#..........#","#.*..M.....#","#........*.#","#..........#","############"], mir:[3,1], spl:[1] },
+{ name:"Twin Prisms", tip:"Two prisms in relay light four crystals at once.", par:5,
+  grid:["############","#.......*..#","#..........#","#..........#","#>..P.*.P.*#","#..........#","#..........#","#...M..*...#","############"], mir:[2], spl:[1,0] },
+{ name:"So Near, So Far", tip:"New: <b>portals</b>. Same colours pair up; light exits the far end in the same direction.", par:2,
+  grid:["############","#....#.....#","#>*.1##.1.M#","#....#.....#","#.........*#","############"], mir:[3], spl:[] },
+{ name:"Light Beyond the Door", tip:"Send the light through the portal, then catch it on the other side.", par:4,
+  grid:["###########","#....*..M.#","#..1......#","#.......*.#","#.........#","#>.M....1.#","###########"], mir:[3,1], spl:[] },
+{ name:"Portal Relay", tip:"Two portal pairs in relay carry light a long way.", par:4,
+  grid:["############","#.......1*M#","#..........#","#>*1.......#","#..........#","#..2......2#","#..........#","#*.M.......#","############"], mir:[3,1], spl:[] },
+{ name:"The Loop", tip:"Loop around — the light comes back from the other side.", par:6,
+  grid:["###########","#.......1M#","#.........#","#.........#","#..M.1...*#","#.........#","#..^..*..M#","###########"], mir:[3,1,1], spl:[] },
+{ name:"Mirrors and Portals", tip:"Split and portal together: one beam through the door, one onto a mirror.", par:5,
+  grid:["############","#........1M#","#..........#","#.........*#","#>..P.*1...#","#..........#","#.*.M......#","############"], mir:[3,1], spl:[1] },
+{ name:"Ring Portal", tip:"Run the light around the full ring.", par:4,
+  grid:["#############","#...........#","#..1........#","#...2..*..M.#","#.........*.#","#..*......1.#","#...........#","#>.M.*...*.2#","#############"], mir:[3,1], spl:[] },
+{ name:"First Switch", tip:"New: <b>switches and stone doors</b>. Light a switch to open the matching door.", par:2,
+  grid:["##########","#>..aA.M.#","#........#","#......*.#","#........#","##########"], mir:[3], spl:[] },
+{ name:"Open It First", tip:"The way beyond the door must be opened by another beam first.", par:3,
+  grid:["###########","#........*#","#.........#","#>.P..A.*M#","#.........#","#..a......#","###########"], mir:[1], spl:[1] },
+{ name:"Switch Corridor", tip:"When switch and door share one path, order matters.", par:4,
+  grid:["############","#..........#","#>.*.M.....#","#....*.....#","#....a.....#","#..........#","#....A.....#","#....M..*..#","############"], mir:[3,3], spl:[] },
+{ name:"Door Within a Door", tip:"Two doors, two keys — open them in order.", par:3,
+  grid:["############","#..........#","#..........#","#..........#","#>.aA.b.BM.#","#..........#","#........*.#","############"], mir:[2], spl:[] },
+{ name:"Split to Open", tip:"One beam opens the door; the other goes through.", par:5,
+  grid:["############","#.*.M......#","#..........#","#...a......#","#.........*#","#..........#","#>..P..A.*M#","#..........#","############"], mir:[3,1], spl:[0] },
+{ name:"Behind the Portal", tip:"Beyond the portal, a stone door stands guard.", par:5,
+  grid:["#############","#>..P..1....#","#...........#","#...a.......#","#...........#","#...A.......#","#.........1M#","#.*.M......*#","#############"], mir:[3,1], spl:[1] },
+{ name:"The Return Begins", tip:"The finale begins — use everything you have learned.", par:5,
+  grid:["#############","#...1..*..M.#","#.........1.#","#...........#","#>..P..M....#","#...........#","#......*....#","#...........#","#############"], mir:[3,3], spl:[0] },
+{ name:"Twin Lighthouses", tip:"Two lighthouses shine at once; crossing beams are fine.", par:6,
+  grid:["############","#..........#","#>...M.M..*#","#..........#","#......*...#","#....*.....#","#..........#","#......M..<#","############"], mir:[3,1,3], spl:[] },
+{ name:"Switch Labyrinth", tip:"Deep in the labyrinth, a crystal hides behind a stone door.", par:4,
+  grid:["#############","#.....*..M..#","#........1..#","#...........#","#...1.......#","#...........#","#...a.......#","#...........#","#>..P...A.*.#","#############"], mir:[2], spl:[0] },
+{ name:"The Long Snake", tip:"Five mirrors, one long path — not one angle out of place.", par:10,
+  grid:["#############","#>....M.....#","#...........#","#.....*.....#","#..M.*M....*#","#...........#","#..*........#","#..M.....*.M#","#...........#","#############"], mir:[3,1,1,3,1], spl:[] },
+{ name:"The Grand Array", tip:"Everything at once: splitters, portals and stone doors.", par:6,
+  grid:["##############","#............#","#..........1M#","#............#","#............#","#>..P*1.....*#","#............#","#...a.......A#","#...M..*.....#","##############"], mir:[3,2], spl:[1] },
+{ name:"Heart of the Lighthouse", tip:"The final level: carry the light across the lighthouse and light its heart.", par:5,
+  grid:["##############","#............#","#....2.*P.M..#","#...1........#","#.........*..#","#.......*....#","#...a.....A..#","#............#","#.........1..#","#>..M....M*2.#","##############"], mir:[3,1,1], spl:[0] }
+];
+/*LEVELS-END*/
+
+/*ENGINE-BEGIN*/
+/* 纯逻辑引擎：光线追踪。与求解器共用同一份代码。 */
+const DIRS = [[1,0],[0,1],[-1,0],[0,-1]]; /* 0东 1南 2西 3北 */
+const DIR_FROM_CHAR = { ">":0, "v":1, "<":2, "^":3 };
+/* 镜面反射表：REFLECT[镜面线向][入射方向] = 出射方向
+   线向 0:— 1:\ 2:| 3:/ */
+const REFLECT = [
+  {0:0, 1:3, 2:2, 3:1},
+  {0:1, 1:0, 2:3, 3:2},
+  {0:2, 1:1, 2:0, 3:3},
+  {0:3, 1:2, 2:1, 3:0}
+];
+const SPLIT_REFLECT = [ REFLECT[1], REFLECT[3] ]; /* 分光面 0:\ 1:/ */
+
+function parseLevel(L) {
+  const h = L.grid.length, w = L.grid[0].length;
+  const P = {
+    w, h,
+    walls: new Set(),
+    emitters: [], crystals: [], mirrors: [], splitters: [],
+    portalPair: {},       /* 数字 -> [cell, cell] */
+    portalAt: new Map(),   /* "x,y" -> 对端 {x,y} */
+    switchAt: new Map(),   /* "x,y" -> 字母 */
+    doorAt: new Map(),     /* "x,y" -> 字母 */
+    doorChars: new Set(),
+    crystalIndex: new Map()
+  };
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = L.grid[y][x], key = x + "," + y;
+      if (c === "#") P.walls.add(key);
+      else if (c === "*") { P.crystalIndex.set(key, P.crystals.length); P.crystals.push({x, y}); }
+      else if (c === "M") P.mirrors.push({x, y});
+      else if (c === "P") P.splitters.push({x, y});
+      else if (DIR_FROM_CHAR[c] !== undefined) P.emitters.push({x, y, dir: DIR_FROM_CHAR[c]});
+      else if (c >= "1" && c <= "9") { (P.portalPair[c] = P.portalPair[c] || []).push({x, y}); }
+      else if (c >= "a" && c <= "c") P.switchAt.set(key, c);
+      else if (c >= "A" && c <= "C") { P.doorAt.set(key, c); P.doorChars.add(c); }
+    }
+  }
+  for (const d in P.portalPair) {
+    const pair = P.portalPair[d];
+    if (pair.length === 2) {
+      P.portalAt.set(pair[0].x + "," + pair[0].y, pair[1]);
+      P.portalAt.set(pair[1].x + "," + pair[1].y, pair[0]);
+    }
+  }
+  P.mirrorIndex = new Map(P.mirrors.map((m, i) => [m.x + "," + m.y, i]));
+  P.splitterIndex = new Map(P.splitters.map((s, i) => [s.x + "," + s.y, i]));
+  return P;
+}
+
+/* 在给定镜面/分光朝向与开门集合下追踪一次光线 */
+function traceOnce(P, mir, spl, openDoors) {
+  const lit = new Set(), active = new Set(), segs = [];
+  let teleports = 0;
+  const visited = new Set();
+  const beams = P.emitters.map(e => ({ x: e.x, y: e.y, dir: e.dir }));
+  while (beams.length) {
+    const b = beams.pop();
+    let { x, y, dir } = b;
+    let guard = 0;
+    while (guard++ < 400) {
+      const dx = DIRS[dir][0], dy = DIRS[dir][1];
+      const nx = x + dx, ny = y + dy;
+      const nKey = nx + "," + ny;
+      let blocked = nx < 0 || ny < 0 || nx >= P.w || ny >= P.h || P.walls.has(nKey);
+      if (!blocked && P.doorAt.has(nKey) && !openDoors.has(P.doorAt.get(nKey))) blocked = true;
+      if (blocked) {
+        segs.push([x + 0.5, y + 0.5, x + 0.5 + dx * 0.52, y + 0.5 + dy * 0.52]);
+        break;
+      }
+      segs.push([x + 0.5, y + 0.5, nx + 0.5, ny + 0.5]);
+      x = nx; y = ny;
+      const key = x + "," + y + "," + dir;
+      if (visited.has(key)) break;
+      visited.add(key);
+      const cellKey = x + "," + y;
+      if (P.crystalIndex.has(cellKey)) lit.add(P.crystalIndex.get(cellKey));
+      if (P.switchAt.has(cellKey)) active.add(P.switchAt.get(cellKey));
+      if (P.mirrorIndex.has(cellKey)) {
+        dir = REFLECT[mir[P.mirrorIndex.get(cellKey)]][dir];
+      } else if (P.splitterIndex.has(cellKey)) {
+        const si = P.splitterIndex.get(cellKey);
+        beams.push({ x, y, dir: SPLIT_REFLECT[spl[si]][dir] });
+      } else if (P.portalAt.has(cellKey)) {
+        const dest = P.portalAt.get(cellKey);
+        x = dest.x; y = dest.y;
+        teleports++;
+        const pKey = x + "," + y + "," + dir;
+        if (visited.has(pKey)) break;
+        visited.add(pKey);
+      }
+    }
+  }
+  return { lit, active, segs, teleports };
+}
+
+/* 石门不动点：光照到机关 -> 门开 -> 光路变长 -> 可能点亮更多机关 */
+function traceLevel(P, mir, spl) {
+  let open = new Set(), result = null;
+  for (let i = 0; i < 12; i++) {
+    result = traceOnce(P, mir, spl, open);
+    const next = new Set();
+    for (const ch of result.active) {
+      const doorCh = ch.toUpperCase();
+      if (P.doorChars.has(doorCh)) next.add(doorCh);
+    }
+    if (next.size === open.size && [...next].every(c => open.has(c))) { open = next; break; }
+    open = next;
+  }
+  result = traceOnce(P, mir, spl, open);
+  result.openDoors = open;
+  result.solved = result.lit.size === P.crystals.length;
+  return result;
+}
+/*ENGINE-END*/
+
+/* ================= 音效（WebAudio 合成，无外部文件） ================= */
+let audioCtx = null, soundOn = true;
+function ac() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, dur, type, vol, delay, slideTo) {
+  if (!soundOn) return;
+  const ctx = ac(); if (!ctx) return;
+  const t0 = ctx.currentTime + (delay || 0);
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine";
+  o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+const sfx = {
+  tick()  { tone(540, 0.07, "triangle", 0.10, 0, 240); },
+  deny()  { tone(150, 0.09, "square", 0.05); },
+  chime() { tone(1046, 0.28, "sine", 0.10); tone(1568, 0.34, "sine", 0.06, 0.05); },
+  door()  { tone(120, 0.22, "triangle", 0.14, 0, 70); tone(392, 0.18, "sine", 0.05, 0.08); },
+  portal(){ tone(280, 0.20, "sine", 0.06, 0, 940); },
+  win()   { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.34, "triangle", 0.10, i * 0.09)); }
+};
+
+/* ================= 游戏状态 ================= */
+const canvas = document.getElementById("board");
+const ctx2d = canvas.getContext("2d");
+let cur = 0;                    /* 当前Levels下标 */
+let P = null;                   /* 解析后的Levels */
+let mirState = [], splState = [];
+let moves = 0;
+let result = null;              /* 当前光线追踪结果 */
+let prevLit = 0, prevTele = 0, prevOpen = 0;
+let solvedShown = false;
+let hoverCell = null;
+let particles = [];
+let doorAnim = {};              /* 字母 -> 0..1 开门动画 */
+const bestMoves = {};           /* Levels下标 -> 最佳步数（本次会话） */
+const starMap = {};             /* Levels下标 -> 星数（本次会话） */
+const PORTAL_COLORS = { "1": "#b388ff", "2": "#ffb74d", "3": "#81d4fa", "4": "#aed581" };
+
+function loadLevel(idx, keepQuiet) {
+  cur = idx;
+  const L = LEVELS[idx];
+  P = parseLevel(L);
+  mirState = L.mir.slice();
+  splState = L.spl.slice();
+  moves = 0;
+  solvedShown = false;
+  particles = [];
+  doorAnim = {};
+  for (const ch of P.doorChars) doorAnim[ch] = 0;
+  canvas.width = P.w * 64;
+  canvas.height = P.h * 64;
+  document.getElementById("hudNo").textContent = "Level " + (idx + 1);
+  document.getElementById("hudName").textContent = L.name;
+  document.getElementById("tipText").innerHTML = L.tip + " <b>Left-click</b> a mirror to rotate clockwise, <b>right-click</b> to rotate back.";
+  document.getElementById("btnPrev").disabled = idx === 0;
+  document.getElementById("btnNext").disabled = idx === LEVELS.length - 1;
+  recompute(true);
+  updateHud();
+  if (!keepQuiet) hideOverlays();
+}
+
+function recompute(first) {
+  result = traceLevel(P, mirState, splState);
+  if (!first) {
+    if (result.lit.size > prevLit) {
+      sfx.chime();
+      for (const ci of result.lit) {
+        if (!particles.some(pt => pt.ci === ci && pt.fresh)) burst(P.crystals[ci].x, P.crystals[ci].y, ci);
+      }
+    }
+    if (result.teleports > prevTele) sfx.portal();
+    if (result.openDoors.size > prevOpen) sfx.door();
+  }
+  prevLit = result.lit.size;
+  prevTele = result.teleports;
+  prevOpen = result.openDoors.size;
+  if (result.solved && !solvedShown) {
+    solvedShown = true;
+    const stars = starCount(moves);
+    if (!starMap[cur] || stars > starMap[cur]) starMap[cur] = stars;
+    if (bestMoves[cur] === undefined || moves < bestMoves[cur]) bestMoves[cur] = moves;
+    sfx.win();
+    for (const c of P.crystals) burst(c.x, c.y, -1, true);
+    updateProgress();
+    setTimeout(showWin, 1050);
+  }
+  updateHud();
+}
+
+function starCount(mv) {
+  const par = LEVELS[cur].par;
+  if (!par) return 3;
+  if (mv <= par) return 3;
+  if (mv <= par + 3) return 2;
+  return 1;
+}
+
+function updateHud() {
+  document.getElementById("hudLit").textContent = (result ? result.lit.size : 0) + "/" + (P ? P.crystals.length : 0);
+  document.getElementById("hudMoves").textContent = moves;
+  document.getElementById("hudPar").textContent = LEVELS[cur].par || "–";
+}
+
+function updateProgress() {
+  const n = Object.keys(starMap).length;
+  document.getElementById("progText").textContent = "Cleared " + n + " / " + LEVELS.length;
+  document.getElementById("progFill").style.width = (n / LEVELS.length * 100) + "%";
+}
+
+function burst(cx, cy, ci, big) {
+  const colors = ["#6ee7ff", "#ffc857", "#ffffff", "#9be7ff"];
+  const n = big ? 26 : 14;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 0.008 + Math.random() * (big ? 0.05 : 0.03);
+    particles.push({
+      x: cx + 0.5, y: cy + 0.5,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.012,
+      life: 1, decay: 0.012 + Math.random() * 0.02,
+      color: colors[(Math.random() * colors.length) | 0],
+      size: 0.03 + Math.random() * 0.05, ci, fresh: true
+    });
+  }
+}
+
+/* ================= 绘制 ================= */
+function roundRectPath(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function drawMirrorGlyph(c, cx, cy, r, state) {
+  const u = [[1,0],[Math.SQRT1_2,Math.SQRT1_2],[0,1],[Math.SQRT1_2,-Math.SQRT1_2]][state];
+  c.save();
+  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
+  const g = c.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.2, cx, cy, r);
+  g.addColorStop(0, "#2c3766"); g.addColorStop(1, "#171f42");
+  c.fillStyle = g; c.fill();
+  c.lineWidth = 0.055; c.strokeStyle = "#d9a94a"; c.stroke();
+  c.beginPath(); c.arc(cx, cy, r * 0.82, 0, Math.PI * 2);
+  c.lineWidth = 0.02; c.strokeStyle = "rgba(217,169,74,0.45)"; c.stroke();
+  c.beginPath();
+  c.moveTo(cx - u[0] * r * 0.68, cy - u[1] * r * 0.68);
+  c.lineTo(cx + u[0] * r * 0.68, cy + u[1] * r * 0.68);
+  const lg = c.createLinearGradient(cx - u[0] * r, cy - u[1] * r, cx + u[0] * r, cy + u[1] * r);
+  lg.addColorStop(0, "#8fa3c8"); lg.addColorStop(0.5, "#f4f9ff"); lg.addColorStop(1, "#7e93bd");
+  c.lineWidth = 0.16; c.lineCap = "round"; c.strokeStyle = lg; c.stroke();
+  c.restore();
+}
+
+function drawSplitterGlyph(c, cx, cy, r, state, t) {
+  c.save();
+  c.translate(cx, cy);
+  const rot = state === 0 ? Math.PI / 4 : -Math.PI / 4;
+  c.rotate(rot);
+  c.beginPath();
+  c.moveTo(0, -r * 0.95); c.lineTo(r * 0.85, r * 0.7); c.lineTo(-r * 0.85, r * 0.7); c.closePath();
+  const g = c.createLinearGradient(-r, -r, r, r);
+  g.addColorStop(0, "rgba(160,240,255,0.85)");
+  g.addColorStop(0.5, "rgba(200,170,255,0.55)");
+  g.addColorStop(1, "rgba(255,180,220,0.75)");
+  c.fillStyle = g; c.fill();
+  c.lineWidth = 0.045; c.strokeStyle = "rgba(230,250,255,0.9)"; c.stroke();
+  c.beginPath();
+  c.moveTo(0, -r * 0.95); c.lineTo(0, r * 0.7);
+  c.lineWidth = 0.035; c.strokeStyle = "rgba(255,255,255,0.65)"; c.stroke();
+  c.restore();
+  c.save();
+  c.beginPath(); c.arc(cx, cy, r * 1.18, 0, Math.PI * 2);
+  c.lineWidth = 0.025; c.strokeStyle = "rgba(140,230,255," + (0.25 + 0.12 * Math.sin(t / 480)) + ")"; c.stroke();
+  c.restore();
+}
+
+function drawCrystalGlyph(c, cx, cy, r, lit, t) {
+  c.save();
+  c.translate(cx, cy);
+  if (lit) {
+    const pulse = 1 + 0.06 * Math.sin(t / 300 + cx * 3 + cy);
+    c.scale(pulse, pulse);
+    c.shadowColor = "rgba(110,231,255,0.9)"; c.shadowBlur = 0.5;
+  }
+  c.beginPath();
+  c.moveTo(0, -r); c.lineTo(r * 0.72, -r * 0.28); c.lineTo(r * 0.5, r * 0.95);
+  c.lineTo(-r * 0.5, r * 0.95); c.lineTo(-r * 0.72, -r * 0.28); c.closePath();
+  const g = c.createLinearGradient(0, -r, 0, r);
+  if (lit) { g.addColorStop(0, "#d8fbff"); g.addColorStop(0.55, "#6ee7ff"); g.addColorStop(1, "#1f9fd8"); }
+  else { g.addColorStop(0, "#7d8db1"); g.addColorStop(0.55, "#55648a"); g.addColorStop(1, "#39466a"); }
+  c.fillStyle = g; c.fill();
+  c.shadowBlur = 0;
+  c.lineWidth = 0.04; c.strokeStyle = lit ? "#e8fdff" : "rgba(200,215,245,0.5)"; c.stroke();
+  c.beginPath();
+  c.moveTo(0, -r); c.lineTo(0, r * 0.95);
+  c.moveTo(-r * 0.72, -r * 0.28); c.lineTo(r * 0.72, -r * 0.28);
+  c.moveTo(0, -r); c.lineTo(-r * 0.3, -r * 0.28); c.lineTo(0, r * 0.95);
+  c.moveTo(0, -r); c.lineTo(r * 0.3, -r * 0.28); c.lineTo(0, r * 0.95);
+  c.lineWidth = 0.025; c.strokeStyle = lit ? "rgba(255,255,255,0.75)" : "rgba(210,222,250,0.35)"; c.stroke();
+  c.restore();
+}
+
+function drawEmitterGlyph(c, x, y, dir, t) {
+  const cx = x + 0.5, cy = y + 0.5;
+  c.save();
+  c.translate(cx, cy);
+  /* 塔身 */
+  c.beginPath();
+  c.moveTo(-0.20, 0.42); c.lineTo(-0.13, -0.08); c.lineTo(0.13, -0.08); c.lineTo(0.20, 0.42); c.closePath();
+  c.fillStyle = "#e8e4da"; c.fill();
+  c.beginPath();
+  c.moveTo(-0.175, 0.22); c.lineTo(0.175, 0.22); c.lineTo(0.155, -0.02); c.lineTo(-0.155, -0.02); c.closePath();
+  c.fillStyle = "#c0453e"; c.fill();
+  c.lineWidth = 0.03; c.strokeStyle = "rgba(20,16,40,0.55)";
+  c.beginPath();
+  c.moveTo(-0.20, 0.42); c.lineTo(-0.13, -0.08); c.lineTo(0.13, -0.08); c.lineTo(0.20, 0.42); c.closePath(); c.stroke();
+  /* 灯室 */
+  const flicker = 0.9 + 0.1 * Math.sin(t / 160 + x);
+  const glow = c.createRadialGradient(0, -0.24, 0.02, 0, -0.24, 0.52);
+  glow.addColorStop(0, "rgba(255,236,170," + (0.95 * flicker) + ")");
+  glow.addColorStop(0.35, "rgba(255,196,80," + (0.5 * flicker) + ")");
+  glow.addColorStop(1, "rgba(255,180,60,0)");
+  c.fillStyle = glow;
+  c.beginPath(); c.arc(0, -0.24, 0.52, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(0, -0.24, 0.115, 0, Math.PI * 2);
+  c.fillStyle = "#fff3c4"; c.fill();
+  c.lineWidth = 0.028; c.strokeStyle = "#8a6a20"; c.stroke();
+  c.beginPath();
+  c.moveTo(-0.17, -0.10); c.lineTo(0.17, -0.10); c.lineTo(0.10, -0.40); c.lineTo(-0.10, -0.40); c.closePath();
+  c.lineWidth = 0.03; c.strokeStyle = "rgba(30,25,50,0.7)"; c.stroke();
+  /* 朝向小三角 */
+  const dx = DIRS[dir][0], dy = DIRS[dir][1];
+  c.beginPath();
+  c.moveTo(dx * 0.46 + (-dy) * 0.09, dy * 0.46 + dx * 0.09);
+  c.lineTo(dx * 0.46 - (-dy) * 0.09, dy * 0.46 - dx * 0.09);
+  c.lineTo(dx * 0.62, dy * 0.62);
+  c.closePath();
+  c.fillStyle = "#ffc857"; c.fill();
+  c.restore();
+}
+
+function drawPortalGlyph(c, x, y, color, t, seed) {
+  const cx = x + 0.5, cy = y + 0.5;
+  c.save();
+  c.translate(cx, cy);
+  const rot = t / 900 + seed;
+  for (let ring = 0; ring < 2; ring++) {
+    const r = 0.34 - ring * 0.11;
+    c.beginPath();
+    c.arc(0, 0, r, rot * (ring ? -1.4 : 1) + ring * 2, rot * (ring ? -1.4 : 1) + ring * 2 + Math.PI * 1.45);
+    c.lineWidth = 0.075; c.lineCap = "round";
+    c.strokeStyle = color; c.globalAlpha = ring ? 0.55 : 0.95;
+    c.shadowColor = color; c.shadowBlur = 0.28;
+    c.stroke();
+  }
+  c.globalAlpha = 1; c.shadowBlur = 0;
+  c.beginPath(); c.arc(0, 0, 0.055, 0, Math.PI * 2);
+  c.fillStyle = "#ffffff"; c.fill();
+  c.restore();
+}
+
+function drawSwitchGlyph(c, x, y, ch, activeState) {
+  const cx = x + 0.5, cy = y + 0.5;
+  c.save();
+  c.translate(cx, cy);
+  c.beginPath(); c.arc(0, 0, 0.30, 0, Math.PI * 2);
+  c.fillStyle = activeState ? "rgba(255,200,87,0.30)" : "rgba(120,130,180,0.16)";
+  c.fill();
+  c.lineWidth = 0.05;
+  c.strokeStyle = activeState ? "#ffc857" : "#7787b8";
+  if (activeState) { c.shadowColor = "rgba(255,200,87,0.8)"; c.shadowBlur = 0.3; }
+  c.stroke();
+  c.shadowBlur = 0;
+  c.beginPath(); c.arc(0, 0, 0.13, 0, Math.PI * 2);
+  c.fillStyle = activeState ? "#ffd97a" : "#5d6c99"; c.fill();
+  c.fillStyle = activeState ? "#4a3200" : "#aebadd";
+  c.font = "700 0.26px 'Noto Sans SC', sans-serif";
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(ch.toUpperCase(), 0, 0.01);
+  c.restore();
+}
+
+function drawDoorGlyph(c, x, y, ch, openness) {
+  c.save();
+  c.translate(x, y);
+  /* 门框 */
+  c.fillStyle = "#4a4266";
+  roundRectPath(c, 0.06, 0.05, 0.88, 0.9, 0.08);
+  c.fillStyle = "#3a3358"; c.fill();
+  c.lineWidth = 0.035; c.strokeStyle = "#6a5f96"; c.stroke();
+  /* 栅栏：随 openness 上移并变淡 */
+  const lift = openness * 0.78;
+  c.globalAlpha = 1 - openness * 0.82;
+  c.fillStyle = "#241d3d";
+  roundRectPath(c, 0.13, 0.12 - lift, 0.74, 0.76, 0.05); c.fill();
+  c.fillStyle = "#8d84b8";
+  for (let i = 0; i < 4; i++) c.fillRect(0.20 + i * 0.17, 0.14 - lift, 0.075, 0.72);
+  c.fillRect(0.14, 0.30 - lift, 0.72, 0.07);
+  c.fillRect(0.14, 0.58 - lift, 0.72, 0.07);
+  c.globalAlpha = 1;
+  /* 字母牌 */
+  c.beginPath(); c.arc(0.5, 0.5, 0.16, 0, Math.PI * 2);
+  c.fillStyle = openness > 0.5 ? "#ffc857" : "#574f7d"; c.fill();
+  c.lineWidth = 0.03; c.strokeStyle = "rgba(10,8,30,0.6)"; c.stroke();
+  c.fillStyle = openness > 0.5 ? "#4a3200" : "#cfd6f5";
+  c.font = "700 0.24px 'Noto Sans SC', sans-serif";
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(ch, 0.5, 0.51);
+  c.restore();
+}
+
+function draw(t) {
+  if (!P) return;
+  const c = ctx2d;
+  const W = P.w, H = P.h;
+  c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  /* 夜空底 */
+  const bg = c.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#0d1430"); bg.addColorStop(1, "#080d22");
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  /* 星点（按坐标伪随机，静止） */
+  c.fillStyle = "rgba(255,255,255,0.5)";
+  for (let i = 0; i < W * H; i++) {
+    const sx = ((i * 37.7) % 97) / 97 * W, sy = ((i * 53.3) % 89) / 89 * H;
+    if (!P.walls.has(((sx | 0)) + "," + ((sy | 0)))) {
+      c.globalAlpha = 0.10 + ((i * 29) % 10) / 40;
+      c.fillRect(sx, sy, 0.035, 0.035);
+    }
+  }
+  c.globalAlpha = 1;
+  /* 地板与墙 */
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (P.walls.has(x + "," + y)) {
+        c.save();
+        roundRectPath(c, x + 0.045, y + 0.045, 0.91, 0.91, 0.10);
+        const g = c.createLinearGradient(x, y, x, y + 1);
+        g.addColorStop(0, "#3d4a7d"); g.addColorStop(0.5, "#2b3560"); g.addColorStop(1, "#232c52");
+        c.fillStyle = g; c.fill();
+        c.lineWidth = 0.022; c.strokeStyle = "rgba(160,180,255,0.20)"; c.stroke();
+        roundRectPath(c, x + 0.13, y + 0.11, 0.74, 0.30, 0.07);
+        c.fillStyle = "rgba(255,255,255,0.07)"; c.fill();
+        c.restore();
+      } else {
+        c.fillStyle = ((x + y) % 2 === 0) ? "rgba(120,140,220,0.055)" : "rgba(120,140,220,0.028)";
+        c.fillRect(x, y, 1, 1);
+        c.strokeStyle = "rgba(140,160,255,0.05)";
+        c.lineWidth = 0.012;
+        c.strokeRect(x + 0.006, y + 0.006, 0.988, 0.988);
+      }
+    }
+  }
+  /* 机关（地板层） */
+  for (const [key, ch] of P.switchAt) {
+    const [x, y] = key.split(",").map(Number);
+    drawSwitchGlyph(c, x, y, ch, result.active.has(ch));
+  }
+  /* 传送门 */
+  let pSeed = 0;
+  for (const [key, dest] of P.portalAt) {
+    const [x, y] = key.split(",").map(Number);
+    let digit = null;
+    for (const d in P.portalPair) {
+      if (P.portalPair[d].some(cell => cell.x === x && cell.y === y)) digit = d;
+    }
+    drawPortalGlyph(c, x, y, PORTAL_COLORS[digit] || "#b388ff", t, pSeed * 1.7);
+    pSeed++;
+  }
+  /* 光束 */
+  if (result && result.segs.length) {
+    c.save();
+    c.lineCap = "round"; c.lineJoin = "round";
+    const passes = [
+      [0.30, "rgba(255,170,50,0.10)"],
+      [0.155, "rgba(255,205,90,0.28)"],
+      [0.065, "rgba(255,243,196,0.95)"]
+    ];
+    for (const [lw, style] of passes) {
+      c.beginPath();
+      for (const s of result.segs) { c.moveTo(s[0], s[1]); c.lineTo(s[2], s[3]); }
+      c.lineWidth = lw; c.strokeStyle = style;
+      if (lw > 0.1) { c.shadowColor = "rgba(255,190,70,0.55)"; c.shadowBlur = 0.22; } else c.shadowBlur = 0;
+      c.stroke();
+    }
+    /* 流动光点 */
+    c.beginPath();
+    const dashOff = (t / 260) % 1;
+    for (const s of result.segs) { c.moveTo(s[0], s[1]); c.lineTo(s[2], s[3]); }
+    c.lineWidth = 0.028; c.strokeStyle = "rgba(255,255,255,0.75)";
+    c.setLineDash([0.16, 0.84]); c.lineDashOffset = -dashOff;
+    c.stroke();
+    c.setLineDash([]);
+    c.restore();
+  }
+  /* 石门 */
+  for (const [key, ch] of P.doorAt) {
+    const [x, y] = key.split(",").map(Number);
+    drawDoorGlyph(c, x, y, ch, doorAnim[ch] || 0);
+  }
+  /* 水晶 */
+  P.crystals.forEach((cr, i) => drawCrystalGlyph(c, cr.x + 0.5, cr.y + 0.5, 0.34, result.lit.has(i), t + i * 130));
+  /* 分光镜 */
+  P.splitters.forEach((s, i) => drawSplitterGlyph(c, s.x + 0.5, s.y + 0.5, 0.33, splState[i], t));
+  /* 镜子 */
+  P.mirrors.forEach((m, i) => drawMirrorGlyph(c, m.x + 0.5, m.y + 0.5, 0.36, mirState[i]));
+  /* 灯塔 */
+  for (const e of P.emitters) drawEmitterGlyph(c, e.x, e.y, e.dir, t);
+  /* 悬停高亮 */
+  if (hoverCell) {
+    const { x, y } = hoverCell;
+    c.save();
+    roundRectPath(c, x + 0.03, y + 0.03, 0.94, 0.94, 0.10);
+    c.lineWidth = 0.045; c.strokeStyle = "rgba(255,220,130,0.85)";
+    c.shadowColor = "rgba(255,200,87,0.7)"; c.shadowBlur = 0.25;
+    c.stroke();
+    c.restore();
+  }
+  /* 粒子 */
+  for (const pt of particles) {
+    c.save();
+    c.globalAlpha = Math.max(pt.life, 0);
+    c.fillStyle = pt.color;
+    c.beginPath(); c.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+}
+
+function frame(t) {
+  /* 石门动画趋近 */
+  if (P && result) {
+    for (const ch of P.doorChars) {
+      const target = result.openDoors.has(ch) ? 1 : 0;
+      const curA = doorAnim[ch] || 0;
+      doorAnim[ch] = curA + (target - curA) * 0.14;
+    }
+  }
+  particles = particles.filter(pt => pt.life > 0);
+  for (const pt of particles) {
+    pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.0006; pt.life -= pt.decay; pt.fresh = false;
+  }
+  draw(t);
+  requestAnimationFrame(frame);
+}
+
+/* ================= 交互 ================= */
+function cellFromEvent(ev) {
+  const r = canvas.getBoundingClientRect();
+  const px = (ev.clientX - r.left) / r.width, py = (ev.clientY - r.top) / r.height;
+  const x = Math.floor(px * P.w), y = Math.floor(py * P.h);
+  if (x < 0 || y < 0 || x >= P.w || y >= P.h) return null;
+  return { x, y };
+}
+function anyOverlayOpen() {
+  return document.querySelector(".overlay.open") !== null;
+}
+canvas.addEventListener("pointermove", ev => {
+  if (!P || anyOverlayOpen()) { hoverCell = null; return; }
+  const cell = cellFromEvent(ev);
+  hoverCell = null;
+  if (cell) {
+    const key = cell.x + "," + cell.y;
+    if (P.mirrorIndex.has(key) || P.splitterIndex.has(key)) hoverCell = cell;
+  }
+  canvas.style.cursor = hoverCell ? "pointer" : "default";
+});
+canvas.addEventListener("pointerleave", () => { hoverCell = null; });
+canvas.addEventListener("contextmenu", ev => ev.preventDefault());
+canvas.addEventListener("pointerdown", ev => {
+  if (!P || anyOverlayOpen() || solvedShown) return;
+  ac();
+  const cell = cellFromEvent(ev);
+  if (!cell) return;
+  const key = cell.x + "," + cell.y;
+  const back = ev.button === 2 || ev.shiftKey;
+  if (P.mirrorIndex.has(key)) {
+    const i = P.mirrorIndex.get(key);
+    mirState[i] = (mirState[i] + (back ? 3 : 1)) % 4;
+    moves++;
+    sfx.tick();
+    recompute(false);
+  } else if (P.splitterIndex.has(key)) {
+    const i = P.splitterIndex.get(key);
+    splState[i] = splState[i] ^ 1;
+    moves++;
+    sfx.tick();
+    recompute(false);
+  }
+});
+
+/* ================= 界面 wiring ================= */
+function hideOverlays() {
+  document.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open"));
+}
+function showWin() {
+  if (!result || !result.solved) return;
+  const stars = starCount(moves);
+  document.getElementById("winStars").innerHTML =
+    [1, 2, 3].map(i => i <= stars ? "★" : '<span class="dim">★</span>').join("");
+  const par = LEVELS[cur].par;
+  document.getElementById("winStats").innerHTML =
+    "Level " + (cur + 1) + " · " + LEVELS[cur].name + ": <b>" + moves + "</b> moves" +
+    (par ? " (par " + par + ")" : "") +
+    (cur === LEVELS.length - 1 ? "<br>All 30 levels lit — the lighthouse shines on!" : "");
+  document.getElementById("btnWinNext").style.display = cur === LEVELS.length - 1 ? "none" : "";
+  document.getElementById("ovWin").classList.add("open");
+}
+function buildLevelGrid() {
+  const grid = document.getElementById("lvlGrid");
+  grid.innerHTML = "";
+  LEVELS.forEach((L, i) => {
+    const ch = [...CHAPTERS].reverse().find(c => i >= c.from);
+    if (ch && ch.from === i) {
+      const lab = document.createElement("div");
+      lab.className = "chapter-label";
+      lab.textContent = ch.name;
+      grid.appendChild(lab);
+    }
+    const b = document.createElement("button");
+    b.className = "lvl-cell" + (i === cur ? " current" : "");
+    const st = starMap[i] || 0;
+    const starsHtml = st
+      ? [1, 2, 3].map(k => k <= st ? "★" : '<span class="dim">★</span>').join("")
+      : '<span class="dim">☆☆☆</span>';
+    b.innerHTML = '<div class="n">Level ' + (i + 1) + '</div><div class="t">' + L.name + '</div>' +
+      '<div class="s">' + starsHtml + '</div>' +
+      '<div class="best">' + (bestMoves[i] !== undefined ? "Best " + bestMoves[i] + " moves" : "Par " + (L.par || "–") + " moves") + '</div>';
+    b.addEventListener("click", () => { ac(); loadLevel(i); });
+    grid.appendChild(b);
+  });
+}
+document.getElementById("btnLevels").addEventListener("click", () => { buildLevelGrid(); document.getElementById("ovLevels").classList.add("open"); });
+document.getElementById("btnCloseLevels").addEventListener("click", hideOverlays);
+document.getElementById("btnRestart").addEventListener("click", () => { ac(); loadLevel(cur); });
+document.getElementById("btnPrev").addEventListener("click", () => { if (cur > 0) loadLevel(cur - 1); });
+document.getElementById("btnNext").addEventListener("click", () => { if (cur < LEVELS.length - 1) loadLevel(cur + 1); });
+document.getElementById("btnHelp").addEventListener("click", () => document.getElementById("ovHelp").classList.add("open"));
+document.getElementById("btnCloseHelp").addEventListener("click", hideOverlays);
+document.getElementById("btnWinLevels").addEventListener("click", () => { hideOverlays(); buildLevelGrid(); document.getElementById("ovLevels").classList.add("open"); });
+document.getElementById("btnWinRetry").addEventListener("click", () => loadLevel(cur));
+document.getElementById("btnWinNext").addEventListener("click", () => { if (cur < LEVELS.length - 1) loadLevel(cur + 1); });
+document.getElementById("btnSound").addEventListener("click", function () {
+  soundOn = !soundOn;
+  document.getElementById("icoSndOn").style.display = soundOn ? "" : "none";
+  document.getElementById("icoSndOff").style.display = soundOn ? "none" : "";
+  if (soundOn) { ac(); sfx.tick(); }
+});
+document.querySelectorAll(".overlay").forEach(ov => {
+  ov.addEventListener("pointerdown", ev => { if (ev.target === ov && ov.id !== "ovWin") ov.classList.remove("open"); });
+});
+document.addEventListener("keydown", ev => {
+  if (ev.key === "Escape") hideOverlays();
+  if (anyOverlayOpen()) return;
+  if (ev.key === "r" || ev.key === "R") loadLevel(cur);
+  if (ev.key === "ArrowRight" && cur < LEVELS.length - 1) loadLevel(cur + 1);
+  if (ev.key === "ArrowLeft" && cur > 0) loadLevel(cur - 1);
+});
+
+/* 帮助里的图例图标 */
+function drawHelpIcons() {
+  document.querySelectorAll("canvas[data-icon]").forEach(cv => {
+    const c = cv.getContext("2d");
+    c.setTransform(2, 0, 0, 2, 0, 0); /* 34 单位 */
+    const kind = cv.getAttribute("data-icon");
+    if (kind === "mirror") drawMirrorGlyph(c, 17, 17, 11, 1);
+    else if (kind === "splitter") drawSplitterGlyph(c, 17, 17, 11, 0, 0);
+    else if (kind === "crystal") drawCrystalGlyph(c, 17, 17, 11.5, true, 0);
+    else {
+      c.save();
+      c.translate(17, 17); c.scale(23, 23);
+      if (kind === "emitter") drawEmitterGlyph(c, -0.5, -0.5, 0, 0);
+      else if (kind === "portal") drawPortalGlyph(c, -0.5, -0.5, "#b388ff", 300, 0);
+      else if (kind === "switch") drawSwitchGlyph(c, -0.5, -0.5, "a", true);
+      else if (kind === "door") drawDoorGlyph(c, -0.5, -0.5, "A", 0);
+      c.restore();
+    }
+  });
+}
+
+/* ================= 启动 ================= */
+loadLevel(0, true);
+updateProgress();
+drawHelpIcons();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
